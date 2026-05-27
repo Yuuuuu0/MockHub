@@ -1,0 +1,12 @@
+services:
+  mockhub:
+    build: .
+    container_name: mockhub
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - MOCKHUB_DATA_DIR=/app/data
+      - MOCKHUB_ADMIN_PATH=/admin
+    restart: unless-stopped

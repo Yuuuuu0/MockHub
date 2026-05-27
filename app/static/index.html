@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MockHub</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <h1 class="logo">MockHub</h1>
+      <span class="subtitle">轻量级 Mock API 管理</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Form Panel -->
+    <section class="panel form-panel" id="formPanel">
+      <h2 class="panel-title" id="formTitle">新建 Mock API</h2>
+      <form id="mockForm" novalidate>
+        <input type="hidden" id="mockId" value="">
+        <div class="field">
+          <label for="name">API 名称</label>
+          <input type="text" id="name" placeholder="例如：获取用户列表" required maxlength="200" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="path">路由路径</label>
+          <input type="text" id="path" placeholder="例如：/api/users" required maxlength="500" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="responseBody">Mock 出参（JSON）</label>
+          <textarea id="responseBody" rows="8" placeholder='{"code": 200, "data": []}' required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" id="submitBtn">创建</button>
+          <button type="button" class="btn btn-ghost" id="cancelBtn" style="display:none;">取消</button>
+        </div>
+      </form>
+      <div id="formError" class="form-error" style="display:none;"></div>
+    </section>
+
+    <!-- List Panel -->
+    <section class="panel list-panel">
+      <div class="panel-header">
+        <h2 class="panel-title">已配置的 Mock API</h2>
+        <span class="badge" id="mockCount">0</span>
+      </div>
+      <div class="list-toolbar" id="listToolbar" style="display:none;">
+        <label class="select-all">
+          <input type="checkbox" id="selectAll">
+          <span>全选</span>
+        </label>
+        <button type="button" class="btn btn-danger" id="batchDeleteBtn" disabled>删除选中</button>
+      </div>
+      <div id="mockList" class="mock-list">
+        <div class="empty-state">暂无 Mock API，请新建一个</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>MockHub &mdash; 所有数据存储在本地 SQLite</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
