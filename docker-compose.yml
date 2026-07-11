@@ -8,5 +8,7 @@ services:
       - ./data:/app/data
     environment:
       - MOCKHUB_DATA_DIR=/app/data
-      - MOCKHUB_ADMIN_PATH=/admin
+      - MOCKHUB_ADMIN_PATH=${MOCKHUB_ADMIN_PATH:-/admin}
+      - MOCKHUB_ADMIN_TOKEN=${MOCKHUB_ADMIN_TOKEN:-}
+      - MOCKHUB_MAX_MOCKS=${MOCKHUB_MAX_MOCKS:-100}
     restart: unless-stopped

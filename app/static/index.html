@@ -1,68 +1,440 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MockHub</title>
-<link rel="stylesheet" href="/static/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MockHub Mock API 管理工作台">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" id="themeColor" content="#f6f8fb">
+  <title>MockHub · API 工作台</title>
+  <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+  <script>
+    (() => {
+      try {
+        const savedTheme = localStorage.getItem('mockhub-theme');
+        const preferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = savedTheme || preferredTheme;
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles/tokens.css">
+  <link rel="stylesheet" href="/static/styles/base.css">
+  <link rel="stylesheet" href="/static/styles/components.css">
+  <link rel="stylesheet" href="/static/styles/app.css">
 </head>
 <body>
-  <header class="header">
-    <div class="header-inner">
-      <h1 class="logo">MockHub</h1>
-      <span class="subtitle">轻量级 Mock API 管理</span>
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="icon-mark" viewBox="0 0 24 24">
+      <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"></path>
+      <path d="m4.4 7.7 7.6 4.2 7.6-4.2M12 12v9"></path>
+      <path d="m8.2 5.1 7.6 4.2"></path>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"></path></symbol>
+    <symbol id="icon-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="m10.7 12.3 8-8M15 8l2 2M17 6l2 2"></path></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"></path></symbol>
+    <symbol id="icon-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="2"></rect><rect x="3" y="14" width="18" height="6" rx="2"></rect><path d="M7 7h.01M7 17h.01"></path></symbol>
+    <symbol id="icon-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"></ellipse><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"></path></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 9-3 3 3 3M16 9l3 3-3 3M14 5l-4 14"></path></symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M20 6v5h-5M4 18v-5h5"></path><path d="M18.5 9A7 7 0 0 0 6.1 6.1L4 8M5.5 15A7 7 0 0 0 17.9 17.9L20 16"></path></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 10v6M14 10v6"></path></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></symbol>
+    <symbol id="icon-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="m7 9 3 3-3 3M13 15h4"></path></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"></path></symbol>
+    <symbol id="icon-duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2M14 11v6M11 14h6"></path></symbol>
+    <symbol id="icon-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></symbol>
+    <symbol id="icon-format" viewBox="0 0 24 24"><path d="M8 3H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2M16 3h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2"></path></symbol>
+    <symbol id="icon-compress" viewBox="0 0 24 24"><path d="m8 3 3 3-3 3M16 3l-3 3 3 3M8 21l3-3-3-3M16 21l-3-3 3-3"></path></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M10.3 3.7 2.5 17.2A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.8L13.7 3.7a2 2 0 0 0-3.4 0Z"></path><path d="M12 9v4M12 17h.01"></path></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="m10 8 6 4-6 4Z"></path></symbol>
+    <symbol id="icon-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path><path d="M17 21v-8H7v8M7 3v5h8"></path></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></symbol>
+  </svg>
+
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="brand" href="" aria-label="MockHub 工作台首页">
+        <span class="brand__mark"><svg class="icon icon--brand"><use href="#icon-mark"></use></svg></span>
+        <span class="brand__text">MockHub</span>
+        <span class="version-badge" id="versionBadge" hidden></span>
+      </a>
+
+      <div class="app-header__actions">
+        <span class="service-status" id="serviceStatus" role="status">
+          <span class="service-status__dot"></span>
+          <span id="serviceStatusText">正在连接</span>
+        </span>
+        <button class="icon-button" id="authButton" type="button" hidden aria-label="管理令牌">
+          <svg class="icon"><use href="#icon-key"></use></svg>
+        </button>
+        <button class="icon-button theme-toggle" id="themeButton" type="button" aria-label="切换颜色主题">
+          <svg class="icon theme-toggle__sun"><use href="#icon-sun"></use></svg>
+          <svg class="icon theme-toggle__moon"><use href="#icon-moon"></use></svg>
+        </button>
+        <button class="button button--primary header-create" id="createButton" type="button">
+          <svg class="icon"><use href="#icon-plus"></use></svg>
+          <span>新建 Mock</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="main">
-    <!-- Form Panel -->
-    <section class="panel form-panel" id="formPanel">
-      <h2 class="panel-title" id="formTitle">新建 Mock API</h2>
-      <form id="mockForm" novalidate>
-        <input type="hidden" id="mockId" value="">
-        <div class="field">
-          <label for="name">API 名称</label>
-          <input type="text" id="name" placeholder="例如：获取用户列表" required maxlength="200" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="path">路由路径</label>
-          <input type="text" id="path" placeholder="例如：/api/users" required maxlength="500" autocomplete="off">
-        </div>
-        <div class="field">
-          <label for="responseBody">Mock 出参（JSON）</label>
-          <textarea id="responseBody" rows="8" placeholder='{"code": 200, "data": []}' required></textarea>
-        </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary" id="submitBtn">创建</button>
-          <button type="button" class="btn btn-ghost" id="cancelBtn" style="display:none;">取消</button>
-        </div>
-      </form>
-      <div id="formError" class="form-error" style="display:none;"></div>
+  <main class="workspace" id="mainContent" tabindex="-1">
+    <section class="page-heading" aria-labelledby="pageTitle">
+      <div>
+        <p class="eyebrow">API Workspace</p>
+        <h1 id="pageTitle">Mock API</h1>
+        <p class="page-heading__description">集中管理、验证和测试本地 JSON 接口。</p>
+      </div>
+      <button class="button button--primary mobile-create" id="mobileCreateButton" type="button">
+        <svg class="icon"><use href="#icon-plus"></use></svg>
+        新建 Mock
+      </button>
     </section>
 
-    <!-- List Panel -->
-    <section class="panel list-panel">
-      <div class="panel-header">
-        <h2 class="panel-title">已配置的 Mock API</h2>
-        <span class="badge" id="mockCount">0</span>
+    <section class="stats-grid" aria-label="Mock API 统计">
+      <article class="stat-card">
+        <span class="stat-card__icon stat-card__icon--primary"><svg class="icon"><use href="#icon-server"></use></svg></span>
+        <div>
+          <p class="stat-card__label">已配置接口</p>
+          <p class="stat-card__value"><strong id="totalCount">—</strong><span> 个</span></p>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-card__icon stat-card__icon--success"><svg class="icon"><use href="#icon-database"></use></svg></span>
+        <div class="stat-card__content">
+          <p class="stat-card__label">剩余容量</p>
+          <p class="stat-card__value"><strong id="remainingCount">—</strong><span> 个</span></p>
+          <div class="quota" id="quotaProgress" role="progressbar" aria-label="Mock API 容量" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span id="quotaBar"></span>
+          </div>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-card__icon stat-card__icon--code"><svg class="icon"><use href="#icon-code"></use></svg></span>
+        <div>
+          <p class="stat-card__label">响应数据量</p>
+          <p class="stat-card__value"><strong id="payloadSize">—</strong></p>
+        </div>
+      </article>
+    </section>
+
+    <section class="collection" aria-labelledby="collectionTitle">
+      <div class="collection__heading">
+        <div>
+          <h2 id="collectionTitle">接口列表</h2>
+          <p id="resultsSummary" aria-live="polite">正在加载接口…</p>
+        </div>
+        <button class="icon-button" id="refreshButton" type="button" aria-label="刷新接口列表">
+          <svg class="icon"><use href="#icon-refresh"></use></svg>
+        </button>
       </div>
-      <div class="list-toolbar" id="listToolbar" style="display:none;">
-        <label class="select-all">
-          <input type="checkbox" id="selectAll">
-          <span>全选</span>
+
+      <div class="toolbar">
+        <label class="search-field" for="searchInput">
+          <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          <span class="sr-only">搜索接口</span>
+          <input id="searchInput" type="search" placeholder="搜索名称、路径或响应内容" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
         </label>
-        <button type="button" class="btn btn-danger" id="batchDeleteBtn" disabled>删除选中</button>
+        <label class="select-field" for="sortSelect">
+          <span class="sr-only">接口排序</span>
+          <select id="sortSelect">
+            <option value="name-asc">名称 A–Z</option>
+            <option value="updated-desc">最近更新</option>
+            <option value="created-desc">最近创建</option>
+            <option value="path-asc">路径 A–Z</option>
+            <option value="payload-desc">响应体积</option>
+          </select>
+        </label>
+        <div class="toolbar__actions">
+          <input id="importFileInput" type="file" accept="application/json,.json" hidden>
+          <button class="button button--secondary" id="importButton" type="button">
+            <svg class="icon"><use href="#icon-upload"></use></svg>
+            <span>导入</span>
+          </button>
+          <button class="button button--secondary" id="exportButton" type="button" disabled>
+            <svg class="icon"><use href="#icon-download"></use></svg>
+            <span>导出</span>
+          </button>
+        </div>
       </div>
-      <div id="mockList" class="mock-list">
-        <div class="empty-state">暂无 Mock API，请新建一个</div>
+
+      <div class="selection-bar" id="selectionBar" hidden>
+        <p>已选择 <strong id="selectedCount">0</strong> 个接口</p>
+        <div class="selection-bar__actions">
+          <button class="button button--ghost button--compact" id="clearSelectionButton" type="button">清除选择</button>
+          <button class="button button--secondary button--compact" id="exportSelectedButton" type="button">
+            <svg class="icon"><use href="#icon-download"></use></svg>
+            导出选中
+          </button>
+          <button class="button button--danger button--compact" id="deleteSelectedButton" type="button">
+            <svg class="icon"><use href="#icon-trash"></use></svg>
+            删除选中
+          </button>
+        </div>
+      </div>
+
+      <div class="collection-state collection-state--loading" id="loadingState" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <div>
+          <h3>正在加载接口</h3>
+          <p>正在与 MockHub 服务同步。</p>
+        </div>
+      </div>
+
+      <div class="collection-state collection-state--error" id="errorState" hidden>
+        <span class="state-icon state-icon--danger"><svg class="icon"><use href="#icon-alert"></use></svg></span>
+        <div>
+          <h3>接口列表加载失败</h3>
+          <p id="listErrorMessage">请检查服务状态后重试。</p>
+          <button class="button button--secondary" id="retryButton" type="button">
+            <svg class="icon"><use href="#icon-refresh"></use></svg>
+            重新加载
+          </button>
+        </div>
+      </div>
+
+      <div class="collection-state" id="emptyState" hidden>
+        <span class="state-icon"><svg class="icon"><use href="#icon-server"></use></svg></span>
+        <div>
+          <h3>创建第一个 Mock API</h3>
+          <p>配置路径和 JSON 响应后，即可立即通过任意 HTTP 方法访问。</p>
+          <button class="button button--primary" id="emptyCreateButton" type="button">
+            <svg class="icon"><use href="#icon-plus"></use></svg>
+            新建 Mock
+          </button>
+        </div>
+      </div>
+
+      <div class="collection-state" id="noResultsState" hidden>
+        <span class="state-icon"><svg class="icon"><use href="#icon-search"></use></svg></span>
+        <div>
+          <h3>没有匹配的接口</h3>
+          <p>尝试缩短关键词，或搜索路径与响应内容。</p>
+          <button class="button button--secondary" id="clearSearchButton" type="button">清除搜索</button>
+        </div>
+      </div>
+
+      <div class="mock-collection" id="mockCollection" hidden>
+        <div class="mock-list-header">
+          <label class="checkbox-control">
+            <input id="selectVisibleCheckbox" type="checkbox">
+            <span class="sr-only">选择当前列表中的全部接口</span>
+          </label>
+          <span>API / Endpoint</span>
+          <span>最近更新</span>
+          <span>响应</span>
+          <span class="mock-list-header__actions">快捷操作</span>
+        </div>
+        <ul class="mock-list" id="mockList" aria-label="Mock API 列表"></ul>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <p>MockHub &mdash; 所有数据存储在本地 SQLite</p>
+  <footer class="app-footer">
+    <p>MockHub · 数据持久化于本地 SQLite</p>
   </footer>
 
-  <script src="/static/app.js"></script>
+  <dialog class="drawer" id="editorDialog" aria-labelledby="editorTitle">
+    <div class="drawer__surface">
+      <header class="drawer__header">
+        <div>
+          <p class="eyebrow" id="editorEyebrow">Create endpoint</p>
+          <h2 id="editorTitle">新建 Mock API</h2>
+          <p id="editorDescription">配置一个可立即访问的 JSON 接口。</p>
+        </div>
+        <button class="icon-button" id="editorCloseButton" type="button" aria-label="关闭编辑器">
+          <svg class="icon"><use href="#icon-x"></use></svg>
+        </button>
+      </header>
+
+      <form class="editor-form" id="editorForm" novalidate>
+        <div class="drawer__body">
+          <div class="form-field">
+            <div class="form-field__label-row">
+              <label for="mockNameInput">API 名称</label>
+              <span>最多 200 字符</span>
+            </div>
+            <input id="mockNameInput" name="name" type="text" maxlength="200" autocomplete="off" placeholder="例如：获取用户列表" required>
+            <p class="field-error" id="mockNameError" hidden></p>
+          </div>
+
+          <div class="form-field">
+            <div class="form-field__label-row">
+              <label for="mockPathInput">路由路径</label>
+              <span>ANY Method</span>
+            </div>
+            <input id="mockPathInput" name="path" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="/api/users" required aria-describedby="endpointPreview mockPathHelp">
+            <p class="field-help" id="mockPathHelp">不能使用管理、文档和静态资源路径。</p>
+            <p class="field-error" id="mockPathError" hidden></p>
+            <div class="endpoint-preview" id="endpointPreview">
+              <span>Endpoint</span>
+              <code id="endpointPreviewValue">—</code>
+            </div>
+          </div>
+
+          <div class="form-field form-field--json">
+            <div class="form-field__label-row">
+              <label for="responseBodyInput">JSON 响应</label>
+              <span class="validation-pill" id="jsonValidationStatus" data-status="idle">
+                <svg class="icon"><use href="#icon-info"></use></svg>
+                等待输入
+              </span>
+            </div>
+            <div class="json-toolbar" aria-label="JSON 编辑工具">
+              <button class="tool-button" id="formatJsonButton" type="button">
+                <svg class="icon"><use href="#icon-format"></use></svg>
+                格式化
+              </button>
+              <button class="tool-button" id="minifyJsonButton" type="button">
+                <svg class="icon"><use href="#icon-compress"></use></svg>
+                压缩
+              </button>
+              <button class="tool-button" id="copyJsonButton" type="button">
+                <svg class="icon"><use href="#icon-copy"></use></svg>
+                复制
+              </button>
+            </div>
+            <textarea id="responseBodyInput" name="response_body" rows="18" spellcheck="false" autocapitalize="off" autocomplete="off" required aria-describedby="jsonValidationStatus responseBodyError"></textarea>
+            <p class="field-error" id="responseBodyError" hidden></p>
+          </div>
+
+          <div class="form-alert" id="editorFormError" role="alert" tabindex="-1" hidden></div>
+        </div>
+
+        <footer class="drawer__footer">
+          <button class="button button--ghost" id="editorCancelButton" type="button">取消</button>
+          <button class="button button--primary" id="editorSubmitButton" type="submit">
+            <svg class="icon"><use href="#icon-save"></use></svg>
+            <span id="editorSubmitLabel">创建接口</span>
+          </button>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="modal__surface modal__surface--compact">
+      <span class="modal__icon" id="confirmIcon"><svg class="icon"><use href="#icon-alert"></use></svg></span>
+      <h2 id="confirmTitle">确认操作</h2>
+      <p id="confirmMessage"></p>
+      <ul class="confirm-details" id="confirmDetails" hidden></ul>
+      <div class="modal__actions">
+        <button class="button button--ghost" id="confirmCancelButton" type="button">取消</button>
+        <button class="button button--danger" id="confirmActionButton" type="button">确认</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="tokenDialog" aria-labelledby="tokenDialogTitle">
+    <form class="modal__surface" id="tokenForm" novalidate>
+      <span class="modal__icon modal__icon--primary"><svg class="icon"><use href="#icon-lock"></use></svg></span>
+      <p class="eyebrow">Protected workspace</p>
+      <h2 id="tokenDialogTitle">输入管理令牌</h2>
+      <p>此服务已启用管理鉴权。令牌仅保存在当前浏览器会话中。</p>
+      <div class="form-field">
+        <label for="tokenInput">管理令牌</label>
+        <input id="tokenInput" name="adminToken" type="password" autocomplete="current-password" required>
+        <p class="field-error" id="tokenError" role="alert" hidden></p>
+      </div>
+      <div class="modal__split-actions">
+        <button class="button button--ghost" id="clearTokenButton" type="button" hidden>清除令牌</button>
+        <div class="modal__actions">
+          <button class="button button--ghost" id="tokenCancelButton" type="button">稍后再说</button>
+          <button class="button button--primary" id="tokenSubmitButton" type="submit">验证并继续</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="importDialog" aria-labelledby="importDialogTitle">
+    <div class="modal__surface modal__surface--wide">
+      <header class="modal__header">
+        <div>
+          <p class="eyebrow">Import JSON</p>
+          <h2 id="importDialogTitle">导入 Mock API</h2>
+          <p id="importSummary">正在分析导入文件。</p>
+        </div>
+        <button class="icon-button" id="importCloseButton" type="button" aria-label="关闭导入窗口">
+          <svg class="icon"><use href="#icon-x"></use></svg>
+        </button>
+      </header>
+      <div class="import-overview" id="importOverview"></div>
+      <div class="form-alert form-alert--warning" id="importIssues" hidden></div>
+      <fieldset class="radio-group" id="conflictPolicyGroup">
+        <legend>路径冲突处理</legend>
+        <label>
+          <input type="radio" name="conflictPolicy" value="skip" checked>
+          <span><strong>跳过已有路径</strong><small>仅创建不存在的接口。</small></span>
+        </label>
+        <label>
+          <input type="radio" name="conflictPolicy" value="overwrite">
+          <span><strong>覆盖已有路径</strong><small>使用导入内容更新同路径接口。</small></span>
+        </label>
+      </fieldset>
+      <div class="import-progress" id="importProgress" hidden>
+        <progress id="importProgressBar" max="100" value="0"></progress>
+        <span id="importProgressText">准备导入</span>
+      </div>
+      <div class="modal__actions">
+        <button class="button button--ghost" id="importCancelButton" type="button">取消</button>
+        <button class="button button--primary" id="importStartButton" type="button">开始导入</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="testDialog" aria-labelledby="testDialogTitle">
+    <div class="modal__surface modal__surface--wide test-panel">
+      <header class="modal__header">
+        <div>
+          <p class="eyebrow">GET Playground</p>
+          <h2 id="testDialogTitle">测试 Mock API</h2>
+          <code class="test-panel__endpoint" id="testEndpoint">—</code>
+        </div>
+        <button class="icon-button" id="testCloseButton" type="button" aria-label="关闭测试窗口">
+          <svg class="icon"><use href="#icon-x"></use></svg>
+        </button>
+      </header>
+      <div class="test-panel__toolbar">
+        <span class="method-badge">GET</span>
+        <button class="button button--secondary" id="testCopyUrlButton" type="button">
+          <svg class="icon"><use href="#icon-copy"></use></svg>
+          复制 URL
+        </button>
+        <button class="button button--secondary" id="testCopyCurlButton" type="button">
+          <svg class="icon"><use href="#icon-terminal"></use></svg>
+          复制 cURL
+        </button>
+        <button class="button button--primary" id="runTestButton" type="button">
+          <svg class="icon"><use href="#icon-play"></use></svg>
+          发送请求
+        </button>
+      </div>
+      <div class="test-result test-result--idle" id="testResult">
+        <div class="test-result__meta">
+          <span id="testStatus">等待请求</span>
+          <span id="testDuration"></span>
+          <span id="testContentType"></span>
+        </div>
+        <pre id="testResponseBody">点击“发送请求”查看实时响应。</pre>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="/static/scripts/main.js"></script>
 </body>
 </html>
